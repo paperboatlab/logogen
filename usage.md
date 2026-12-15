@@ -18,7 +18,7 @@ The times are from a computer with 20 threads. A large part of each is the plan 
 
 The arguments of `render.jl` are the app's name or `all`, the icon's size in pixels, the samples per pixel and the number of frames. Without them it draws Articula at 512 px with 96 samples and 9 frames; `all` starts from 768 px. For a quick look, 256 px and 16 samples are enough. `-t auto` gives Julia all cores.
 
-The program reads nothing outside the repository and writes only to `out/`, and `figures.jl` to `images/`. A render that is stopped with {kbd}`Ctrl C` can leave a `.pam` file beside its PNG; it can be deleted.
+The program reads nothing outside the repository and writes only to `out/`, and `figures.jl` to `images/`. A render that is stopped with Ctrl C can leave a `.pam` file beside its PNG; it can be deleted.
 
 `figures.jl` uses the pictures in `out/png/` for the rows that show all apps. After a change to a design, run `render.jl` first.
 

@@ -22,7 +22,7 @@ Most creases run from edge to edge of the sheet. The A shows the other case: its
 
 ## Facets
 
-`cells` starts with the whole sheet and cuts it along one crease after another, on paper only: the pieces are polygons that still share their edges.
+`cells` starts with the whole sheet and divides it along one crease after another. The pieces are polygons that still share their edges, so this is no cut in the paper.
 
 ```.jl
 function cells(design)
