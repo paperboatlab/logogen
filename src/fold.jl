@@ -1,6 +1,6 @@
-# Phase A: fold + proportion preview. Flat-shaded, deliberately rough.
-# Each icon is one uncut rounded-square sheet. Every crease is a full chord across the
-# sheet (it may cross others, e.g. the A's bar). The facets fold rigidly about the creases
+# The designs, the folding and the unfolding plan, with a flat-shaded preview.
+# Each icon is one uncut rounded-square sheet. A crease is a segment: it runs across the sheet, or ends on
+# another crease (the A's bar ends on its legs). The facets fold rigidly about the creases
 # from a fixed centre facet, and shared corners stay welded, so the paper is never cut.
 # t ∈ [0,1] eases the fold angles from the parcel (t=0) down to the propped relief (t=1).
 # Run (from the repository's root): julia src/fold.jl → out/preview.html
@@ -10,7 +10,7 @@ using LinearAlgebra
 const OUT = normpath(joinpath(@__DIR__, "..", "out")); const PNG = joinpath(OUT, "png")
 mkpath(PNG)
 
-const RADIUS = 0.2       # tile corner radius (sheet is the unit square)
+const RADIUS = 0.2       # the sheet's corner radius (the sheet is the unit square)
 const FOLDED = 150.0     # parcel fold angle at t=0, degrees
 
 # crease = (p, q, α°): line through p, q. The side AWAY from the centre (ROOT) tilts by α
@@ -81,7 +81,7 @@ compose((A1, b1), (A2, b2)) = (A1 * A2, A1 * b2 + b1)
 inside(P, x) = all(cr(P[mod1(i + 1, end)] - P[i], x - P[i]) >= -1e-9 for i in eachindex(P))
 
 # Rigid folding: the cell holding ROOT never moves; every other cell rotates about the crease
-# it shares with its parent (BFS tree). Where creases cross (A's bar), the tree alone would tear,
+# it shares with its parent (BFS tree). Where facets close a loop round a corner (the A's bar on its legs), the tree alone would tear,
 # so corners shared by several cells are welded to their average: the sheet bends a hair, never cuts.
 # At t=0 every flap is folded toward the viewer (+z, unfolds from the front) unless that makes
 # layers pass through each other; then it folds from the back (see `plan`).
@@ -219,7 +219,7 @@ const PAPER = [234, 232, 226]
 mix(a, b, w) = a .+ (b .- a) .* w
 rgbs(v) = "rgb(" * join(round.(Int, clamp.(v, 0, 255)), ",") * ")"
 
-# White paper sheet (≈62% of the tile) on the app's gradient tile. Shadows take the app hue.
+# White paper sheet (62% of the picture) on the app's gradient tile. The preview's shadows take the app hue; the render's are grey.
 function svg(F, bg; yaw = 0.0, pitch = 0.0, size = 170, id = "g")
     V = rot([1, 0, 0], deg2rad(pitch)) * rot([0, 1, 0], deg2rad(yaw))
     proj = [[V * (v .- [0.5, 0.5, 0]) for v in f] for f in F]
@@ -256,10 +256,10 @@ const HEAD = [["t=$t" for t in TS]; "t=1 · 3/4 check"; "64px"; "32px"]
 
 function preview(out = joinpath(OUT, "preview.html"))
     io = IOBuffer()
-    print(io, """<!DOCTYPE html><html><head><meta charset="utf-8"><title>logogen · phase A</title>
+    print(io, """<!DOCTYPE html><html><head><meta charset="utf-8"><title>paperboat-app-logo · folds</title>
     <style>body{font:13px/1.4 ui-monospace,monospace;background:#f1f0ed;color:#333;margin:24px}
     table{border-collapse:collapse}td{padding:4px;text-align:center;vertical-align:middle}th{font-weight:normal;color:#777;padding:4px;text-align:left}</style>
-    </head><body><h3>logogen · phase A: fold &amp; proportion</h3><table><tr><th></th>""")
+    </head><body><h3>paperboat-app-logo · folds and proportions</h3><table><tr><th></th>""")
     foreach(h -> print(io, "<th>$h</th>"), HEAD)
     print(io, "</tr>")
     for (r, d) in enumerate(DESIGNS)

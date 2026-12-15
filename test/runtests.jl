@@ -31,3 +31,17 @@ end
         @test maximum(abs.(render(d, 0.0; px = 32, spp = 4) .- img)) > 0.05   # t = 0, the parcel, is another picture
     end
 end
+
+@testset "notes: the code they show is the code in the source files" begin
+    root = joinpath(@__DIR__, "..")
+    bare(s) = strip.(Base.split(s, '\n'))                                 # fold.jl has a `split` of its own
+    source = reduce(vcat, [bare(read(joinpath(root, f), String)) for f in ("src/fold.jl", "src/render.jl", "scripts/figures.jl")])
+    joined = join(source, '\n')
+    notes = [joinpath(dir, f) for (dir, _, files) in walkdir(root) for f in files if endswith(f, ".md")]
+    for note in notes, m in eachmatch(r"^```\.jl\n(.*?)^```$"ms, read(note, String))
+        code = strip(join(bare(m[1]), '\n'))
+        found = occursin(code, joined) || occursin(chopsuffix(code, "])"), joined)   # a design's end differs by its place
+        found || @warn "not in the source" note code
+        @test found
+    end
+end

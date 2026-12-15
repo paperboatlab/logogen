@@ -1,42 +1,37 @@
-# logogen
+# paperboat-app-logo
 
-logogen folds and ray-traces the app icons of [Paperboat](https://github.com/paperboatlab/paperboat): one square sheet of paper per app, creased so that the folds spell the app's initial, drawn on a coloured tile at any size, with the frames of the sheet unfolding from a folded parcel. It is a Julia program that uses only the standard library. It does not make the Paperboat logo, the boat, which is made elsewhere.
+The icons of the [Paperboat](https://github.com/paperboatlab/paperboat) apps, folded and ray-traced by a small Julia program. Each icon is one square sheet of paper on a coloured tile, creased so that the folds show the app's initial. The program computes the folds, draws the icon at any size, and draws the frames of the sheet unfolding from a parcel.
 
-**Docs:** [`docs/`](docs/index.md) is a Malachite hub of plain Markdown notes: what logogen makes, how to run it, how an icon folds, the ray tracing, how to add an app's icon, and the brand rules it follows.
+![The four app icons: S, J, A and M](images/icons.png)
 
-![The four app icons: S, J, A and M](docs/images/icons.png)
-
-## Layout
-
-```text
-src/fold.jl      the designs (DESIGNS), the folding and the unfolding plan
-src/render.jl    the ray tracer: pictures and pages
-test/            the fold and render checks
-docs/            the manual, a Malachite hub
-out/png/         the icons and their unfolding frames, as rendered
-```
+The finished pictures are in [`out/png/`](out/png).
 
 ## Run
 
-You need Julia 1.11 and ImageMagick 7 (the `magick` command). From a checkout:
+You need Julia 1.11 and ImageMagick 7.
 
 ```sh
-julia -t auto src/render.jl all 768 96 9          # every icon → out/png/ and out/review.html (about 5 minutes)
-julia -t auto src/render.jl Simplicial 512 96 9   # one app: its icon, its 9 frames and out/simplicial.html
-julia src/fold.jl                                 # a flat-shaded preview of every fold → out/preview.html
+julia -t auto src/render.jl all 768 96 9              # every icon and its frames, into out/png/
+julia --project=. -e 'using Pkg; Pkg.test()'          # the tests
 ```
 
-## Check
+## Read
 
-```sh
-julia --project=. -e 'using Pkg; Pkg.test()'
-```
+The whole repository is a [Malachite](https://github.com/paperboatlab/malachite) hub that explains how the program works. To open it, clone the repository, choose **File > Open folder…** in Malachite and pick the folder. For the book view, press Ctrl K and choose **Open in reader**. The chapters also read on GitHub:
+
+- [Introduction](index.md): the input and the output
+- [Architecture](architecture.md): the stages and the data between them
+- [Geometry](geometry.md): the sheet, the creases, the facets
+- [Folding](folding.md): from angles to corners in space
+- [Unfolding](unfolding.md): the plan, the overlap test, the centring
+- [Ray tracing](ray-tracing/index.md): [Scene](ray-tracing/scene.md), [Light](ray-tracing/light.md), [Tile](ray-tracing/tile.md), [Samples](ray-tracing/samples.md)
+- [Output](output.md): tone, grain, PNG files, pages
+- [Usage](usage.md): commands, settings, tests
+- [New icon](new-icon.md): a V, from its creases to the finished PNG
 
 ## CI
 
-| Check | What it runs | `main` |
-| --- | --- | --- |
-| ci | the tests, on Linux, with Julia 1.11 | [![ci](https://github.com/paperboatlab/logogen/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/paperboatlab/logogen/actions/workflows/ci.yml?query=branch%3Amain) |
+[![ci](https://github.com/paperboatlab/paperboat-app-logo/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/paperboatlab/paperboat-app-logo/actions/workflows/ci.yml?query=branch%3Amain)
 
 ## Licence
 

@@ -1,0 +1,27 @@
+<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 804 260' width='804' height='260'>
+<svg x='0' y='0' xmlns='http://www.w3.org/2000/svg' viewBox='0 0 260 260' width='260' height='260'>
+<defs><linearGradient id='bv1' x1='0' y1='0' x2='1' y2='1'><stop offset='0' stop-color='#e9c46a'/><stop offset='1' stop-color='#b5832a'/></linearGradient>
+<marker id='av1' viewBox='0 0 10 10' refX='9' refY='5' markerWidth='7' markerHeight='7' orient='auto'><path d='M0 1 9 5 0 9z' fill='#333'/></marker></defs>
+<rect x='10.4' y='10.4' width='239.20000000000002' height='239.20000000000002' rx='57.2' fill='url(#bv1)'/>
+<polygon points='178.36,210.6 183.4,210.2 188.32,209.02 193.0,207.09 197.31,204.44 201.16,201.16 204.44,197.31 207.09,193.0 209.02,188.32 210.2,183.4 210.6,178.36 210.6,81.64 210.2,76.6 209.02,71.68 207.09,67.0 204.44,62.69 201.16,58.84 197.31,55.56 193.0,52.91 188.32,50.98 183.4,49.8 178.36,49.4 81.64,49.4 76.6,49.8 71.68,50.98 67.0,52.91 62.69,55.56 58.84,58.84 55.56,62.69 52.91,67.0 50.98,71.68 49.8,76.6 49.4,81.64 49.4,178.36 49.8,183.4 50.98,188.32 52.91,193.0 55.56,197.31 58.84,201.16 62.69,204.44 67.0,207.09 71.68,209.02 76.6,210.2 81.64,210.6' fill='#ffffff' stroke='#8a8a8a' stroke-width='0.6'/>
+<line x1='68.744' y1='49.400000000000006' x2='130.0' y2='210.6' stroke='#b5832a' stroke-width='2.4'/>
+<line x1='130.0' y1='210.6' x2='191.256' y2='49.400000000000006' stroke='#b5832a' stroke-width='2.4'/>
+<circle cx='99.372' cy='130.0' r='9' fill='#fff' stroke='#555' stroke-width='0.8'/><text x='99.372' y='134.0' text-anchor='middle' font-family='system-ui,sans-serif' font-size='11' fill='#333'>1</text><circle cx='160.628' cy='130.0' r='9' fill='#fff' stroke='#555' stroke-width='0.8'/><text x='160.628' y='134.0' text-anchor='middle' font-family='system-ui,sans-serif' font-size='11' fill='#333'>2</text></svg>
+<svg x='272' y='0' xmlns='http://www.w3.org/2000/svg' viewBox='0 0 260 260' width='260' height='260'>
+<defs><linearGradient id='bv2' x1='0' y1='0' x2='1' y2='1'><stop offset='0' stop-color='#e9c46a'/><stop offset='1' stop-color='#b5832a'/></linearGradient>
+<marker id='av2' viewBox='0 0 10 10' refX='9' refY='5' markerWidth='7' markerHeight='7' orient='auto'><path d='M0 1 9 5 0 9z' fill='#333'/></marker></defs>
+<rect x='10.4' y='10.4' width='239.20000000000002' height='239.20000000000002' rx='57.2' fill='url(#bv2)'/>
+<polygon points='190.34,51.81 188.32,50.98 183.4,49.8 178.36,49.4 81.64,49.4 76.6,49.8 71.68,50.98 69.66,51.81 130.0,210.6' fill='#ffffff' stroke='#8a8a8a' stroke-width='1'/>
+<polygon points='178.36,210.6 183.4,210.2 188.32,209.02 193.0,207.09 197.31,204.44 201.16,201.16 204.44,197.31 207.09,193.0 209.02,188.32 210.2,183.4 210.6,178.36 210.6,81.64 210.2,76.6 209.02,71.68 207.09,67.0 204.44,62.69 201.16,58.84 197.31,55.56 193.0,52.91 190.34,51.81 130.0,210.6' fill='rgb(206,204,198)' stroke='#8a8a8a' stroke-width='1'/>
+<polygon points='69.66,51.81 67.0,52.91 62.69,55.56 58.84,58.84 55.56,62.69 52.91,67.0 50.98,71.68 49.8,76.6 49.4,81.64 49.4,178.36 49.8,183.4 50.98,188.32 52.91,193.0 55.56,197.31 58.84,201.16 62.69,204.44 67.0,207.09 71.68,209.02 76.6,210.2 81.64,210.6 130.0,210.6' fill='rgb(234,232,226)' stroke='#8a8a8a' stroke-width='1'/>
+<line x1='129.99999999999997' y1='103.25161053397406' x2='181.25269748158615' y2='147.30696561614386' stroke='#333' stroke-width='1.6' marker-end='url(#av2)'/>
+<line x1='129.99999999999997' y1='103.25161053397406' x2='78.74730251841387' y2='147.30696561614386' stroke='#333' stroke-width='1.6' marker-end='url(#av2)'/>
+<circle cx='129.99999999999997' cy='103.25161053397406' r='5' fill='#333'/>
+</svg>
+<svg x='544' y='0' xmlns='http://www.w3.org/2000/svg' viewBox='0 0 260 260' width='260' height='260'>
+<defs><linearGradient id='bv3' x1='0' y1='0' x2='1' y2='1'><stop offset='0' stop-color='#e9c46a'/><stop offset='1' stop-color='#b5832a'/></linearGradient>
+<filter id='sv3' x='-30%' y='-30%' width='160%' height='160%'><feDropShadow dx='3.25' dy='5.777777777777778' stdDeviation='5.777777777777778' flood-color='rgb(100,72,23)' flood-opacity='.45'/></filter></defs>
+<clipPath id='cv3'><rect x='10.4' y='10.4' width='239.20000000000002' height='239.20000000000002' rx='57.2'/></clipPath>
+<rect x='10.4' y='10.4' width='239.20000000000002' height='239.20000000000002' rx='57.2' fill='url(#bv3)'/>
+<g clip-path='url(#cv3)'><g filter='url(#sv3)'><polygon points='190.34,51.81 188.32,50.98 183.4,49.8 178.36,49.4 81.64,49.4 76.6,49.8 71.68,50.98 69.66,51.81 130.0,210.6' fill='rgb(234,232,226)' stroke='rgb(234,232,226)' stroke-width='0.5' stroke-linejoin='round'/><polygon points='171.14,207.85 175.45,207.18 179.7,205.75 183.79,203.59 187.6,200.75 191.06,197.32 194.08,193.37 196.57,189.0 198.48,184.32 199.77,179.44 200.39,174.48 205.88,79.85 205.83,74.93 205.1,70.19 203.72,65.72 201.72,61.65 199.14,58.08 196.06,55.08 192.54,52.74 190.34,51.81 130.0,210.6' fill='rgb(255,255,255)' stroke='rgb(255,255,255)' stroke-width='0.5' stroke-linejoin='round'/><polygon points='69.66,51.81 67.46,52.74 63.94,55.08 60.86,58.08 58.28,61.65 56.28,65.72 54.9,70.19 54.17,74.93 54.12,79.85 59.61,174.48 60.23,179.44 61.52,184.32 63.43,189.0 65.92,193.37 68.94,197.32 72.4,200.75 76.21,203.59 80.3,205.75 84.55,207.18 88.86,207.85 130.0,210.6' fill='rgb(126,104,64)' stroke='rgb(126,104,64)' stroke-width='0.5' stroke-linejoin='round'/></g></g></svg>
+</svg>

@@ -1,0 +1,65 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-16 -16 536 808" width="536" height="808">
+<style>
+.s{fill:#ffffff;stroke:#45524d;stroke-width:1.5}
+.label .s{fill:none;stroke:none}
+.w{fill:none;stroke:#5f6d68;stroke-width:1.5}
+.ah{fill:#5f6d68}
+text{fill:#1c2321;font:13px system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;text-anchor:middle}
+.wl{font-size:12px;fill:#4d5a55}
+@media (prefers-color-scheme: dark){.s{fill:#1e2422;stroke:#a3b1ac}.w{stroke:#8e9c97}.ah{fill:#8e9c97}text{fill:#e4ebe8}.wl{fill:#a3b1ac}}
+</style>
+<metadata id="malachite-diagram">
+{"malachite-diagram":1,"shapes":[
+{"id":"design","kind":"box","x":0,"y":0,"w":296,"h":56,"text":"DESIGNS\ncolours and creases"},
+{"id":"design-side","kind":"label","x":304,"y":14,"w":200,"h":28,"text":"from here: src/fold.jl"},
+{"id":"cells","kind":"box","x":0,"y":80,"w":296,"h":56,"text":"cells\nfacets on the flat sheet"},
+{"id":"tree","kind":"box","x":0,"y":160,"w":296,"h":56,"text":"tree\nwhich facet turns about which crease"},
+{"id":"plan","kind":"box","x":0,"y":240,"w":296,"h":56,"text":"plan\nfold sides and stages"},
+{"id":"plan-side","kind":"label","x":304,"y":254,"w":200,"h":28,"text":"once per design"},
+{"id":"faces","kind":"box","x":0,"y":320,"w":296,"h":56,"text":"faces\nthe facets' corners in space at time t"},
+{"id":"cfaces","kind":"box","x":0,"y":400,"w":296,"h":56,"text":"cfaces\nthe same corners, centred in the tile"},
+{"id":"cfaces-side","kind":"label","x":304,"y":414,"w":200,"h":28,"text":"offset once per design"},
+{"id":"paper","kind":"box","x":0,"y":480,"w":296,"h":56,"text":"paper\ntriangles, normals and outline"},
+{"id":"paper-side","kind":"label","x":304,"y":494,"w":200,"h":28,"text":"from here: src/render.jl"},
+{"id":"render","kind":"box","x":0,"y":560,"w":296,"h":56,"text":"render\ncolour, alpha and paper share per pixel"},
+{"id":"render-side","kind":"label","x":304,"y":574,"w":200,"h":28,"text":"rows in parallel"},
+{"id":"save","kind":"box","x":0,"y":640,"w":296,"h":56,"text":"save\n8-bit PNG with grain"},
+{"id":"page","kind":"box","x":0,"y":720,"w":296,"h":56,"text":"page, review\nthe frames as a loop"}
+],"arrows":[
+{"from":"design","to":"cells","text":""},
+{"from":"cells","to":"tree","text":""},
+{"from":"tree","to":"plan","text":""},
+{"from":"plan","to":"faces","text":""},
+{"from":"faces","to":"cfaces","text":""},
+{"from":"cfaces","to":"paper","text":""},
+{"from":"paper","to":"render","text":""},
+{"from":"render","to":"save","text":""},
+{"from":"save","to":"page","text":""}
+]}
+</metadata>
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0 1 9 5 0 9z"/></marker></defs>
+<g><path class="w" d="M148 56V80" marker-end="url(#ah)"/></g>
+<g><path class="w" d="M148 136V160" marker-end="url(#ah)"/></g>
+<g><path class="w" d="M148 216V240" marker-end="url(#ah)"/></g>
+<g><path class="w" d="M148 296V320" marker-end="url(#ah)"/></g>
+<g><path class="w" d="M148 376V400" marker-end="url(#ah)"/></g>
+<g><path class="w" d="M148 456V480" marker-end="url(#ah)"/></g>
+<g><path class="w" d="M148 536V560" marker-end="url(#ah)"/></g>
+<g><path class="w" d="M148 616V640" marker-end="url(#ah)"/></g>
+<g><path class="w" d="M148 696V720" marker-end="url(#ah)"/></g>
+<g class="box"><rect class="s" x="0" y="0" width="296" height="56" rx="6"/><text y="25"><tspan x="148">DESIGNS</tspan><tspan x="148" dy="15">colours and creases</tspan></text></g>
+<g class="label"><rect class="s" x="304" y="14" width="200" height="28" rx="3"/><text y="32.5"><tspan x="404">from here: src/fold.jl</tspan></text></g>
+<g class="box"><rect class="s" x="0" y="80" width="296" height="56" rx="6"/><text y="105"><tspan x="148">cells</tspan><tspan x="148" dy="15">facets on the flat sheet</tspan></text></g>
+<g class="box"><rect class="s" x="0" y="160" width="296" height="56" rx="6"/><text y="185"><tspan x="148">tree</tspan><tspan x="148" dy="15">which facet turns about which crease</tspan></text></g>
+<g class="box"><rect class="s" x="0" y="240" width="296" height="56" rx="6"/><text y="265"><tspan x="148">plan</tspan><tspan x="148" dy="15">fold sides and stages</tspan></text></g>
+<g class="label"><rect class="s" x="304" y="254" width="200" height="28" rx="3"/><text y="272.5"><tspan x="404">once per design</tspan></text></g>
+<g class="box"><rect class="s" x="0" y="320" width="296" height="56" rx="6"/><text y="345"><tspan x="148">faces</tspan><tspan x="148" dy="15">the facets' corners in space at time t</tspan></text></g>
+<g class="box"><rect class="s" x="0" y="400" width="296" height="56" rx="6"/><text y="425"><tspan x="148">cfaces</tspan><tspan x="148" dy="15">the same corners, centred in the tile</tspan></text></g>
+<g class="label"><rect class="s" x="304" y="414" width="200" height="28" rx="3"/><text y="432.5"><tspan x="404">offset once per design</tspan></text></g>
+<g class="box"><rect class="s" x="0" y="480" width="296" height="56" rx="6"/><text y="505"><tspan x="148">paper</tspan><tspan x="148" dy="15">triangles, normals and outline</tspan></text></g>
+<g class="label"><rect class="s" x="304" y="494" width="200" height="28" rx="3"/><text y="512.5"><tspan x="404">from here: src/render.jl</tspan></text></g>
+<g class="box"><rect class="s" x="0" y="560" width="296" height="56" rx="6"/><text y="585"><tspan x="148">render</tspan><tspan x="148" dy="15">colour, alpha and paper share per pixel</tspan></text></g>
+<g class="label"><rect class="s" x="304" y="574" width="200" height="28" rx="3"/><text y="592.5"><tspan x="404">rows in parallel</tspan></text></g>
+<g class="box"><rect class="s" x="0" y="640" width="296" height="56" rx="6"/><text y="665"><tspan x="148">save</tspan><tspan x="148" dy="15">8-bit PNG with grain</tspan></text></g>
+<g class="box"><rect class="s" x="0" y="720" width="296" height="56" rx="6"/><text y="745"><tspan x="148">page, review</tspan><tspan x="148" dy="15">the frames as a loop</tspan></text></g>
+</svg>

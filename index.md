@@ -1,0 +1,54 @@
+# Introduction
+
+The program in this repository folds and ray-traces the icons of the [Paperboat](https://github.com/paperboatlab/paperboat) apps. Each icon is one square sheet of paper on a coloured tile, creased so that the folds show the app's initial: S for Simplicial, J for Julix, A for Articula, M for Malachite.
+
+![The four app icons: S, J, A and M](images/icons.png)
+
+The program makes one set of pictures per app: the icon, and the frames of its sheet unfolding into it. It is written in Julia, uses only the standard library, and calls ImageMagick to write the PNG files. The chapters follow the data through the program, and each one takes what the one before it computed.
+
+## Input
+
+The input is a list of designs, `DESIGNS` in [src/fold.jl](src/fold.jl). A design has a name, the two colours of the tile, and the creases. This is the J:
+
+```.jl
+(name = "Julix", bg = ("#c2a8ea", "#7a5db4"), front = [1], steps = [[1], [2]], creases = [   # right part: front fold, opens first
+    ((0.62, 0.0), (0.62, 1.0), -26),
+    ((0.62, 0.0), (0.0, 0.50), 26)]),
+```
+
+Each crease is two points on the unit square and an angle in degrees. `front` and `steps` are optional and concern the unfolding ([Unfolding](unfolding.md)). The J has the fewest creases, so it is the example in most chapters.
+
+| App | Initial | Creases | Tile, top left to bottom right |
+| --- | --- | --- | --- |
+| Simplicial | S | 3 | `#f6b08f` to `#dd6a52` |
+| Julix | J | 2 | `#c2a8ea` to `#7a5db4` |
+| Articula | A | 5 | `#9cc4f2` to `#4570c0` |
+| Malachite | M | 4 | `#8fdcbc` to `#2d8a6c` |
+
+Each app has one colour and shares it with no other app. The paper, the light and the tile's shape come from the same constants for all four, so the icons differ only in colour and initial. The one exception is the A, which has its own light ([Light](ray-tracing/light.md)).
+
+## Output
+
+| File | Content |
+| --- | --- |
+| `out/png/julix.png` | the icon, 768 px in this repository |
+| `out/png/julix-01.png` to `julix-09.png` | the unfolding at half that size: frame 1 is the folded parcel, frame 9 the icon |
+| `out/julix.html`, `out/review.html` | pages to look at one app or all of them |
+| `out/preview.html` | the folds, flat-shaded, without ray tracing |
+
+The PNG files are the product and are kept in Git. The pages are made again when needed. These are the nine frames of each app, from the parcel on the left to the icon on the right:
+
+![The unfolding of the four icons, one row per app](images/unfolding.png)
+
+The Paperboat logo is not made by this program.
+
+```toctree
+[[architecture]]
+[[geometry]]
+[[folding]]
+[[unfolding]]
+[[ray-tracing/index]]
+[[output]]
+[[usage]]
+[[new-icon]]
+```

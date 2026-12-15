@@ -1,5 +1,5 @@
-# Phase B: ray-traced icon. A paper-art look: light falls off inside each
-# facet (a near, soft sphere light from the top), creases roll softly and darken with ambient
+# The ray tracer: the folded sheet as a picture. A paper-art look: light falls off inside each
+# facet (a near, soft sphere light), creases roll softly and darken with ambient
 # occlusion, neutral greys, film grain. The tile keeps its gradient: no light falloff on it,
 # only a soft drop shadow around the paper. Grain is on the paper only.
 # Run (from the repository's root): julia -t auto src/render.jl [Name] [px] [spp] [frames]   one app → out/<name>.html
@@ -24,6 +24,7 @@ const SCALE = 0.62                    # paper size relative to the image
 const TILE_HALF, TILE_R = 0.46, 0.22
 const LPOS, LRAD = Vec(-0.5, 0.95, 0.55), 0.14    # near sphere light, low from the upper left
 const AMB = 0.30                      # ambient share on the paper
+const REACH = 0.4                     # how far ambient occlusion looks for something in the way
 const ROLL = 0.025                    # crease roll radius, in sheet units
 const BLUR, DROP, DARK = 0.04, 0.0, 0.22     # paper's shadow on the tile: softness, offset down (none: even all round), depth
 const LIFT = 0.018                   # paper hovers this far above the tile
@@ -103,16 +104,16 @@ function drop_shadow(S::Paper, x, y)
 end
 
 # rolled crease: near a crease, blend toward the neighbouring facet's normal (50/50 on the line)
-function shading_normal(S::Paper, T::Tri, u, v)
+function shading_normal(S::Paper, T::Tri, u, v, roll = ROLL)
     x = T.r[1] .+ u .* (T.r[2] .- T.r[1]) .+ v .* (T.r[3] .- T.r[1])   # point on the unfolded sheet
     n = S.normals[T.cell]
     for (p, d, len) in S.lines
-        s = cr(d, x - p); abs(s) >= ROLL && continue
-        a = dot(d, x - p); (a < -ROLL || a > len + ROLL) && continue          # beyond the crease's ends
+        s = cr(d, x - p); abs(s) >= roll && continue
+        a = dot(d, x - p); (a < -roll || a > len + roll) && continue          # beyond the crease's ends
         m = x .- 2s .* [-d[2], d[1]]                                     # mirror across the crease
         j = findfirst(P -> inside(P, m), S.cells)
         (j === nothing || j == T.cell) && continue
-        w = 0.5 + 0.5 * smooth(abs(s) / ROLL)
+        w = 0.5 + 0.5 * smooth(abs(s) / roll)
         n = normalize(n * w + S.normals[j] * (1 - w))
     end
     n
@@ -124,10 +125,10 @@ function cosine_dir(n::Vec, rng)
     u = normalize(cross(a, n)); v = cross(n, u)
     normalize(u * (r * cos(φ)) + v * (r * sin(φ)) + n * sqrt(max(0, 1 - r * r)))
 end
-function sphere_point(rng, lpos = LPOS)
+function sphere_point(rng, lpos = LPOS, lrad = LRAD)
     while true
         p = Vec(2rand(rng) - 1, 2rand(rng) - 1, 2rand(rng) - 1)
-        dot(p, p) <= 1 && return lpos + p * LRAD
+        dot(p, p) <= 1 && return lpos + p * lrad
     end
 end
 
@@ -139,7 +140,8 @@ function tile_color(bg, x, y)                               # diagonal gradient,
     srgb2lin.(a .+ (b .- a) .* w)
 end
 
-function render(design, t; px = 512, spp = 96, seed = 7)
+# the light's settings are arguments so that scripts/figures.jl can draw the picture with each of them off
+function render(design, t; px = 512, spp = 96, seed = 7, amb = AMB, reach = REACH, roll = ROLL, lrad = LRAD, shadows = true)
     S = paper(design, t)
     lpos = hasproperty(design, :light) ? Vec(design.light...) : LPOS   # per-icon light, if set
     img = zeros(Float64, 5, px, px)          # rgb, alpha, paper coverage (grain goes on paper only)
@@ -159,13 +161,13 @@ function render(design, t; px = 512, spp = 96, seed = 7)
                 else              # paper: neutral, light falloff + AO, rolled creases
                     T = S.tris[ti]
                     g = dot(T.n, d) > 0 ? T.n * -1 : T.n
-                    n = shading_normal(S, T, u, v)
+                    n = shading_normal(S, T, u, v, roll)
                     o2 = p + g * 1e-5
-                    L = sphere_point(rng, lpos) - o2; dist = sqrt(dot(L, L)); L = L * (1 / dist)
+                    L = sphere_point(rng, lpos, lrad) - o2; dist = sqrt(dot(L, L)); L = L * (1 / dist)
                     direct = max(0, dot(n, L)) * dot(lpos, lpos) / dist^2
-                    direct > 0 && dot(g, L) > 0 && occluded(S, o2, L, dist) && (direct = 0.0)
-                    ao = occluded(S, o2, cosine_dir(g, rng), 0.4) ? 0.0 : 1.0
-                    val = clamp((1 - AMB) * 1.5direct + AMB * ao, 0, 1.2)
+                    shadows && direct > 0 && dot(g, L) > 0 && occluded(S, o2, L, dist) && (direct = 0.0)
+                    ao = occluded(S, o2, cosine_dir(g, rng), reach) ? 0.0 : 1.0
+                    val = clamp((1 - amb) * 1.5direct + amb * ao, 0, 1.2)
                     val = 0.95 * val^1.4                      # more contrast, shade stays grey
                     c = (val, val, val) .* (1.0, 0.99, 0.97)
                 end
@@ -179,11 +181,11 @@ function render(design, t; px = 512, spp = 96, seed = 7)
 end
 
 # tone + grain → 8-bit RGBA PAM → PNG via magick
-function save(img, path; seed = 11)
+function save(img, path; seed = 11, grain = GRAIN)
     _, w, h = size(img); rng = Xoshiro(seed)
     buf = Vector{UInt8}(undef, 4w * h); k = 1
     for j in 1:h, i in 1:w
-        g = GRAIN * randn(rng) * img[5, i, j]
+        g = grain * randn(rng) * img[5, i, j]
         for ch in 1:3
             buf[k] = round(UInt8, 255clamp(lin2srgb(clamp(img[ch, i, j], 0, 1)) + g, 0, 1)); k += 1
         end
@@ -205,7 +207,7 @@ function page(name, frames)
     ts = range(0, 1, length = frames)
     figs = join(["<figure><img data-k='$k'><figcaption>t = $(round(t, digits=3))</figcaption></figure>" for (k, t) in enumerate(ts)])
     sizes = join(["<img data-k='0' width='$s' height='$s'>" for s in (256, 128, 64, 32)])
-    write(joinpath(OUT, "$file.html"), """<!DOCTYPE html><html><head><meta charset="utf-8"><title>$name · icon</title>
+    write(joinpath(OUT, "$file.html"), """<!DOCTYPE html><html><head><meta charset="utf-8"><title>$name · paperboat-app-logo</title>
     <style>body{margin:0;font:13px ui-monospace,monospace;background:#f1f0ed;color:#555}
     section{display:flex;gap:24px;align-items:end;flex-wrap:wrap;padding:32px}.d{background:#1c1c1e;color:#999}
     figure{margin:0;text-align:center}figure img{width:180px}#play img{width:360px}
@@ -261,12 +263,12 @@ function review(frames = 9)
         push!(rows, """<h2>$(d.name)</h2><section><img class='anim' data-base='$(base + 1)' data-k='$(base + 1)' width='256' height='256'>
           <div class='l'>$sizes</div></section><section class='d'>$sizes</section>""")
     end
-    write(joinpath(OUT, "review.html"), """<!DOCTYPE html><html><head><meta charset="utf-8"><title>Paperboat icons · review</title>
+    write(joinpath(OUT, "review.html"), """<!DOCTYPE html><html><head><meta charset="utf-8"><title>paperboat-app-logo · all icons</title>
     <style>body{margin:0;font:13px ui-monospace,monospace;background:#f1f0ed;color:#555}
     h2{font-weight:normal;font-size:13px;margin:0;padding:24px 32px 0}
     section{display:flex;gap:24px;align-items:end;flex-wrap:wrap;padding:16px 32px}.l{display:contents}
     .d{background:#1c1c1e}</style></head><body>
-    <h2>logogen · all icons (loop: unfolding t = 0 → 1 and back)</h2>
+    <h2>paperboat-app-logo · all icons (loop: unfolding t = 0 → 1 and back)</h2>
     $(join(rows, "\n"))
     <script>const F=$("[" * join(["'" * f * "'" for f in imgs], ",") * "]");
     document.querySelectorAll('img[data-k]').forEach(i=>i.src=F[+i.dataset.k]);

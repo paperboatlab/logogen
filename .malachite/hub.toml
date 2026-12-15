@@ -1,0 +1,8 @@
+# A Malachite hub (github.com/paperboatlab/malachite). Set from its Settings or `paperboat hub config`.
+id = "h_paperboatapplogo"
+name = "paperboat-app-logo"
+schema = 3
+author = "paperboatlab"
+created = "2026-12-15T18:00:00Z"
+keep = "always"
+ignore = ".malachite/out/ out/*.html *.pam *.tmp README.md"

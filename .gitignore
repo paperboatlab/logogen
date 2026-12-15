@@ -4,5 +4,14 @@ CLAUDE.md
 
 Manifest.toml
 *.pam
+*.tmp
 .DS_Store
 out/*.html
+
+# Malachite: the hub's settings, its reader's settings, folder icons and views stay in Git; the rest of .malachite/
+# (history, log, trash, outputs) is per machine
+**/.malachite/*
+!**/.malachite/hub.toml
+!**/.malachite/reader.toml
+!**/.malachite/icons.toml
+!**/.malachite/views/
