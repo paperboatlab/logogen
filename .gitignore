@@ -1,0 +1,8 @@
+# agent instruction files stay local
+AGENTS.md
+CLAUDE.md
+
+Manifest.toml
+*.pam
+.DS_Store
+out/*.html
