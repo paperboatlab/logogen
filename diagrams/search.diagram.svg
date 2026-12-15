@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-16 -16 528 396" width="528" height="396">
+<style>
+.s{fill:#ffffff;stroke:#45524d;stroke-width:1.5}
+.label .s{fill:none;stroke:none}
+.w{fill:none;stroke:#5f6d68;stroke-width:1.5}
+.ah{fill:#5f6d68}
+text{fill:#1c2321;font:13px system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;text-anchor:middle}
+.wl{font-size:12px;fill:#4d5a55}
+@media (prefers-color-scheme: dark){.s{fill:#1e2422;stroke:#a3b1ac}.w{stroke:#8e9c97}.ah{fill:#8e9c97}text{fill:#e4ebe8}.wl{fill:#a3b1ac}}
+</style>
+<metadata id="malachite-diagram">
+{"malachite-diagram":1,"shapes":[
+{"id":"all","kind":"box","x":0,"y":0,"w":240,"h":56,"text":"every combination of sides and orders"},
+{"id":"count","kind":"box","x":0,"y":88,"w":240,"h":56,"text":"count the overlaps at 20 moments, keep the best"},
+{"id":"left","kind":"dec","x":16,"y":184,"w":208,"h":88,"text":"any overlap left?"},
+{"id":"less","kind":"box","x":280,"y":192,"w":216,"h":72,"text":"fold one crease less deep, in small steps, until none is left"},
+{"id":"plan","kind":"box","x":0,"y":320,"w":240,"h":44,"text":"the plan"}
+],"arrows":[
+{"from":"all","to":"count","text":""},
+{"from":"count","to":"left","text":""},
+{"from":"left","to":"less","text":"yes"},
+{"from":"left","to":"plan","text":""},
+{"from":"less","to":"plan","text":""}
+]}
+</metadata>
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0 1 9 5 0 9z"/></marker></defs>
+<g><path class="w" d="M120 56V88" marker-end="url(#ah)"/></g>
+<g><path class="w" d="M120 144V184" marker-end="url(#ah)"/></g>
+<g><path class="w" d="M224 228H280" marker-end="url(#ah)"/><text class="wl" x="252" y="222">yes</text></g>
+<g><path class="w" d="M120 272V320" marker-end="url(#ah)"/></g>
+<g><path class="w" d="M388 264V292H120V320" marker-end="url(#ah)"/></g>
+<g class="box"><rect class="s" x="0" y="0" width="240" height="56" rx="6"/><text y="25"><tspan x="120">every combination of sides and</tspan><tspan x="120" dy="15">orders</tspan></text></g>
+<g class="box"><rect class="s" x="0" y="88" width="240" height="56" rx="6"/><text y="113"><tspan x="120">count the overlaps at 20</tspan><tspan x="120" dy="15">moments, keep the best</tspan></text></g>
+<g class="dec"><path class="s" d="M120 184L224 228L120 272L16 228Z"/><text y="225"><tspan x="120">any overlap</tspan><tspan x="120" dy="15">left?</tspan></text></g>
+<g class="box"><rect class="s" x="280" y="192" width="216" height="72" rx="6"/><text y="217.5"><tspan x="388">fold one crease less deep,</tspan><tspan x="388" dy="15">in small steps, until none</tspan><tspan x="388" dy="15">is left</tspan></text></g>
+<g class="box"><rect class="s" x="0" y="320" width="240" height="44" rx="6"/><text y="346.5"><tspan x="120">the plan</tspan></text></g>
+</svg>

@@ -1,57 +1,57 @@
 # Folding
 
-This stage takes the facets and an angle for each crease, and returns the corners of every facet in space. The sheet lies in the plane z = 0 and z points toward the viewer. This is the J from the side: flat, then with crease 1 at −26°, then with crease 2 at 26° as well.
+This stage takes the facets and an angle for each crease, and returns the corners of every facet in space. The sheet lies flat in x and y, and z points toward the viewer. This is the J from the side: flat, then with crease 1 at −26°, then with crease 2 at 26° as well.
 
 ![The J from the side, flat and with its creases turned one after the other](images/folding.svg)
 
+`draw` shows the folded paper. `yaw` and `pitch` turn it, in degrees, so that you see it from the side:
+
+```julia
+using PaperboatAppLogo
+J = appnamed("Julix")
+draw(J, 1.0; yaw = -32, pitch = 28)
+```
+
 ## Tree
 
-`tree` decides which facet turns about which crease. It starts at the facet that contains the sheet's centre, `ROOT` = (0.5, 0.5). That facet never turns, so the icon always faces the viewer. From there it goes breadth first to every neighbour: a facet that shares two corners with the current one, both on the same crease.
+The facet that contains the sheet's centre never turns, so the icon always faces the viewer. `tree` starts there and goes to every neighbour across a crease, then to the neighbours of those. Each facet gets one parent, and turns about the crease between them. For the J, both other facets hang on the centre facet, which has the number 2:
 
-![The tree of the four designs](images/tree.svg)
+```julia
+[(parent = a, child = b, crease = k) for (a, b, k) in tree(J)[4]]
+```
 
-The dot marks the centre facet, and each arrow goes from a parent to a child, over the crease the child turns about. Each facet is reached once, and gets one parent and one crease. In the J, both other facets hang on the centre facet. In the S, the top facet hangs on the one below it, so it moves with that one and then turns about its own crease.
+The A has more levels. These are its six facets, with the creases in circles:
+
+![The facets of the A](images/facets.svg)
+
+And this is its tree. Each arrow goes from a parent to a child:
+
+![The tree of the A](diagrams/tree.diagram.svg)
+
+When the bar turns about crease 3, facet 2 takes facets 4 and 6 with it. Then these two turn about the legs as well.
 
 ## Rotation
 
-Let a child facet share a crease with its parent. The crease passes through $q$ with unit direction $u$, both taken on the flat sheet. Turning by the angle $\beta$ about this line is
+A child facet turns by an angle $\beta$ about its crease, a line through $q$ with the direction $u$. A point $x$ of the facet goes to
 
-$$A(x) = R x + (q - R q), \qquad R = I + \sin\beta K + (1 - \cos\beta) K^2$$
+$$A(x) = q + R (x - q), \qquad R = I + \sin\beta K + (1 - \cos\beta) K^2$$
 
-where $K$ is the matrix of the cross product with $u$:
+$R$ is the rotation matrix, and $K$ is the matrix that takes the cross product with $u$. In words: move the crease to the origin, turn, and move it back. After that the child makes every turn its parent makes.
 
-$$K = \begin{bmatrix} 0 & -u_z & u_y \cr u_z & 0 & -u_x \cr -u_y & u_x & 0 \end{bmatrix}$$
+`faces` does this for all facets. These are the lowest and the highest corner of each facet, for the J at rest:
 
-The child first makes this turn on the flat sheet and then everything its parent does:
-
-$$T_{\text{child}} = T_{\text{parent}} \circ A, \qquad T_{\text{centre}} = I$$
-
-```.jl
-β = ang * cs * (cs == rs ? -1 : 1)                 # away-from-root side lifts toward viewer
-A = rot([d; 0], β); q = [p; 0]
-T[b] = compose(T[a], (A, q - A * q))
+```julia
+[round.(extrema(v[3] for v in facet); digits = 2) for facet in faces(J, 1.0)]
 ```
 
-`ang` is the crease's angle at this moment, which is `α` at rest. `cs` and `rs` are the sides of the crease on which the child and the sheet's centre lie. They set the sign, so a positive angle lifts the far side whichever way the crease was written down.
+The first facet is the corner that crease 2 lifts, the second the centre facet, which stays at 0, and the third the side that crease 1 drops.
 
-At rest every crease keeps its angle: the paper is propped and never pressed flat. With all facets in one plane there would be no edge between light and shade, and no letter.
+At rest every crease keeps its angle: the paper is propped and never pressed flat. If all facets lay in one plane, there would be no light and shade between them, and no letter.
 
 ## Welding
 
-Two facets that meet at a corner each compute where it goes. Along a tree the answers agree, because a turn about a crease leaves the points of the crease where they are. In the S, the J and the M they agree to rounding, about $10^{-16}$.
+Facets that meet at a corner each compute where it goes. In the S, the J and the M they agree.
 
-The A is different. Four facets close a loop around each point where the bar meets a leg, and the tree reaches them by two routes. Creases 4 and 5 are not in the tree at all, since the facets on both sides of them were already reached over the legs. The two routes end in slightly different places, so a tree alone would tear the sheet.
+In the A, four facets meet around each point where the bar touches a leg, and the tree reaches them by two routes that end in slightly different places. The sheet would tear there. `faces` therefore takes the average of all the places computed for a corner. The corners stay joined, and the A's facets bend a little instead: at rest no corner moves by more than 3.4 % of the sheet's side.
 
-`faces` therefore collects all positions computed for the same point of the flat sheet and uses their average:
-
-```.jl
-pos = Dict{Vector{Float64},Vector{Vector{Float64}}}()
-for (i, P) in enumerate(C), v in P
-    push!(get!(pos, round.(v, digits = 6), []), T[i][1] * [v; 0] + T[i][2])
-end
-[[sum(pos[round.(v, digits = 6)]) / length(pos[round.(v, digits = 6)]) for v in P] for P in C]
-```
-
-The corners stay joined, and the A's facets bend a little instead. At rest no corner of the A moves by more than 3.4 % of the sheet's side, and during the unfolding by no more than 4.3 %.
-
-This also means that the angles written for creases 4 and 5 have no effect. Their angles follow from the legs and the bar.
+For the same reason the angles written for the A's creases 4 and 5 have no effect. Their angles follow from the legs and the bar.

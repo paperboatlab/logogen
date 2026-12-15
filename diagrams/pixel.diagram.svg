@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-16 -16 648 440" width="648" height="440">
+<style>
+.s{fill:#ffffff;stroke:#45524d;stroke-width:1.5}
+.label .s{fill:none;stroke:none}
+.w{fill:none;stroke:#5f6d68;stroke-width:1.5}
+.ah{fill:#5f6d68}
+text{fill:#1c2321;font:13px system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;text-anchor:middle}
+.wl{font-size:12px;fill:#4d5a55}
+@media (prefers-color-scheme: dark){.s{fill:#1e2422;stroke:#a3b1ac}.w{stroke:#8e9c97}.ah{fill:#8e9c97}text{fill:#e4ebe8}.wl{fill:#a3b1ac}}
+</style>
+<metadata id="malachite-diagram">
+{"malachite-diagram":1,"shapes":[
+{"id":"ray","kind":"box","x":200,"y":0,"w":216,"h":56,"text":"a ray straight down, from a random point of the pixel"},
+{"id":"meets","kind":"dec","x":208,"y":96,"w":200,"h":88,"text":"what does it meet?"},
+{"id":"paper","kind":"box","x":0,"y":232,"w":184,"h":88,"text":"paper:\none ray to the light, one in a random direction"},
+{"id":"tile","kind":"box","x":216,"y":232,"w":184,"h":72,"text":"tile:\nits colour and the paper's shadow"},
+{"id":"none","kind":"box","x":432,"y":232,"w":184,"h":56,"text":"nothing:\ntransparent"},
+{"id":"mean","kind":"box","x":200,"y":352,"w":216,"h":56,"text":"the average of all samples is the pixel"}
+],"arrows":[
+{"from":"ray","to":"meets","text":""},
+{"from":"meets","to":"paper","text":""},
+{"from":"meets","to":"tile","text":""},
+{"from":"meets","to":"none","text":""},
+{"from":"paper","to":"mean","text":""},
+{"from":"tile","to":"mean","text":""},
+{"from":"none","to":"mean","text":""}
+]}
+</metadata>
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="ah" d="M0 1 9 5 0 9z"/></marker></defs>
+<g><path class="w" d="M308 56V96" marker-end="url(#ah)"/></g>
+<g><path class="w" d="M308 184V208H92V232" marker-end="url(#ah)"/></g>
+<g><path class="w" d="M308 184V232" marker-end="url(#ah)"/></g>
+<g><path class="w" d="M308 184V208H524V232" marker-end="url(#ah)"/></g>
+<g><path class="w" d="M92 320V336H308V352" marker-end="url(#ah)"/></g>
+<g><path class="w" d="M308 304V352" marker-end="url(#ah)"/></g>
+<g><path class="w" d="M524 288V320H308V352" marker-end="url(#ah)"/></g>
+<g class="box"><rect class="s" x="200" y="0" width="216" height="56" rx="6"/><text y="25"><tspan x="308">a ray straight down, from a</tspan><tspan x="308" dy="15">random point of the pixel</tspan></text></g>
+<g class="dec"><path class="s" d="M308 96L408 140L308 184L208 140Z"/><text y="137"><tspan x="308">what does it</tspan><tspan x="308" dy="15">meet?</tspan></text></g>
+<g class="box"><rect class="s" x="0" y="232" width="184" height="88" rx="6"/><text y="258"><tspan x="92">paper:</tspan><tspan x="92" dy="15">one ray to the light,</tspan><tspan x="92" dy="15">one in a random</tspan><tspan x="92" dy="15">direction</tspan></text></g>
+<g class="box"><rect class="s" x="216" y="232" width="184" height="72" rx="6"/><text y="257.5"><tspan x="308">tile:</tspan><tspan x="308" dy="15">its colour and the</tspan><tspan x="308" dy="15">paper's shadow</tspan></text></g>
+<g class="box"><rect class="s" x="432" y="232" width="184" height="56" rx="6"/><text y="257"><tspan x="524">nothing:</tspan><tspan x="524" dy="15">transparent</tspan></text></g>
+<g class="box"><rect class="s" x="200" y="352" width="216" height="56" rx="6"/><text y="377"><tspan x="308">the average of all samples</tspan><tspan x="308" dy="15">is the pixel</tspan></text></g>
+</svg>

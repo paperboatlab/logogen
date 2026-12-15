@@ -6,17 +6,21 @@ The program in this repository folds and ray-traces the icons of the [Paperboat]
 
 The program makes one set of pictures per app: the icon, and the frames of its sheet unfolding into it. It is written in Julia, uses only the standard library, and calls ImageMagick to write the PNG files. The chapters follow the data through the program, and each one takes what the one before it computed.
 
+## Examples
+
+The Julia blocks in these notes are cells. In Malachite, press **Run** on a cell, or choose **Note > Run all cells** for a whole chapter. The first cell of each chapter loads the program, so run that one first. Change a number in a cell and run it again to see what it does. The cells write no files.
+
 ## Input
 
 The input is a list of designs, `DESIGNS` in [src/fold.jl](src/fold.jl). A design has a name, the two colours of the tile, and the creases. This is the J:
 
-```.jl
-(name = "Julix", bg = ("#c2a8ea", "#7a5db4"), front = [1], steps = [[1], [2]], creases = [   # right part: front fold, opens first
-    ((0.62, 0.0), (0.62, 1.0), -26),
-    ((0.62, 0.0), (0.0, 0.50), 26)]),
+```julia
+using PaperboatAppLogo
+J = appnamed("Julix")
+pairs(J)
 ```
 
-Each crease is two points on the unit square and an angle in degrees. `front` and `steps` are optional and concern the unfolding ([Unfolding](unfolding.md)). The J has the fewest creases, so it is the example in most chapters.
+Each crease is two points on the sheet and an angle in degrees. The sheet goes from 0 to 1 in both directions. `front` and `steps` are optional and explained in [Unfolding](unfolding.md). The J has the fewest creases, so it is the example in most chapters.
 
 | App | Initial | Creases | Tile, top left to bottom right |
 | --- | --- | --- | --- |
@@ -28,6 +32,14 @@ Each crease is two points on the unit square and an angle in degrees. `front` an
 Each app has one colour and shares it with no other app. The paper, the light and the tile's shape come from the same constants for all four, so the icons differ only in colour and initial. The one exception is the A, which has its own light ([Light](ray-tracing/light.md)).
 
 ## Output
+
+`render` makes the picture. Here it is small and quick, with 16 samples per pixel instead of 96:
+
+```julia
+picture(render(J, 1.0; px = 192, spp = 16))
+```
+
+The program writes the full size to files:
 
 | File | Content |
 | --- | --- |

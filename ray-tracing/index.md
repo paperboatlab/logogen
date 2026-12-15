@@ -1,23 +1,28 @@
 # Ray tracing
 
-This stage takes the corners of the folded sheet and returns a picture in linear light. It follows rays through a scene made for this one purpose: a tile, a sheet of paper above it, one light.
+This stage takes the corners of the folded sheet and returns a picture. It follows rays, straight lines of sight and of light, through a scene with a tile, a sheet of paper above it, and one light.
 
 The preview of `fold.jl` gives each facet one tone:
 
 ![The four icons flat-shaded by the preview](../images/flat.svg)
 
-The ray tracer gets the same corners:
+The ray tracer gets the same corners. It adds light that fades across each facet, shadows, dark gaps and soft creases:
 
 ![The same four icons ray-traced](../images/icons.png)
 
-It lets the light fall off inside each facet, adds shadows, darkens the places that light cannot reach, and softens the creases.
+`render` makes one picture. `px` is its size in pixels and `spp` the number of samples per pixel:
 
-For each pixel, `render` repeats the same steps 96 times, each time with new random numbers, and takes the average:
+```julia
+using PaperboatAppLogo
+J = appnamed("Julix")
+picture(render(J, 1.0; px = 192, spp = 16))
+```
 
-1. Choose a point in the pixel and send a ray straight down ([Scene](scene.md)).
-2. If it meets paper, compute the light there with one ray to the light and one in a random direction ([Light](light.md)).
-3. If it meets the tile, take the gradient's colour and the paper's shadow ([Tile](tile.md)).
-4. If it meets nothing, the sample counts as transparent ([Samples](samples.md)).
+A sample is one try at the colour of a pixel, with its own random numbers. The pixel is the average of its samples, 96 for the icons.
+
+![The steps for one pixel](../diagrams/pixel.diagram.svg)
+
+[Scene](scene.md) explains the ray and what it meets, [Light](light.md) the light on paper, [Tile](tile.md) the tile's colour, and [Samples](samples.md) the average.
 
 ```toctree
 [[ray-tracing/scene]]

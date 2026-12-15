@@ -7,6 +7,10 @@ Manifest.toml
 *.tmp
 .DS_Store
 out/*.html
+out/main/
+
+# Julix: its figures and its trash
+.julix/
 
 # Malachite: the hub's settings, its reader's settings, folder icons and views stay in Git; the rest of .malachite/
 # (history, log, trash, outputs) is per machine

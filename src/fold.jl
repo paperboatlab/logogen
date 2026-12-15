@@ -4,11 +4,11 @@
 # from a fixed centre facet, and shared corners stay welded, so the paper is never cut.
 # t ∈ [0,1] eases the fold angles from the parcel (t=0) down to the propped relief (t=1).
 # Run (from the repository's root): julia src/fold.jl → out/preview.html
+module Fold
 using LinearAlgebra
 
 # every generated file goes to out/ (PNGs in out/png/)
 const OUT = normpath(joinpath(@__DIR__, "..", "out")); const PNG = joinpath(OUT, "png")
-mkpath(PNG)
 
 const RADIUS = 0.2       # the sheet's corner radius (the sheet is the unit square)
 const FOLDED = 150.0     # parcel fold angle at t=0, degrees
@@ -159,15 +159,16 @@ end
 chunks(v) = isempty(v) ? [Vector{Int}[]] : [[[v[1:k]]; c] for k in 1:min(2, length(v)) for c in chunks(v[k+1:end])]
 groupings(v) = unique([sort.(c) for p in perms(v) for c in chunks(p)])
 perms(v) = length(v) <= 1 ? [v] : [[x; q] for (i, x) in enumerate(v) for q in perms(deleteat!(copy(v), i))]
-const PLANS = Dict{String,Any}()
-plan(design) = get!(PLANS, design.name) do              # (sides, unfold order), searched once
+const PLANS = Dict{Any,Any}()                           # by design
+plan(design) = get!(PLANS, design) do                   # (sides, unfold order), searched once
     n = length(design.creases); bfs = tree(design)[5]
     # A crease that crosses another inside the sheet may start unfolded (0): real paper can't hold
     # two crossing creases deeply folded at once. Then every crease not fully folded is pushed as
     # deep as it goes (10° steps, front first) while the paper still never passes through itself.
     pinned(k) = hasproperty(design, :front) && k in design.front       # must fold from the front
     opts = [pinned(k) ? (crossing(design, k) ? (1, 0) : (1,)) : crossing(design, k) ? (1, -1, 0) : (1, -1) for k in 1:n]
-    orders = hasproperty(design, :steps) ? [design.steps] :                 # order given by the design
+    steps = get(design, :steps, nothing)
+    orders = steps !== nothing ? [steps] :                                  # order given by the design
              filter(o -> length(bfs) != 2 || length(o) == 2, groupings(bfs))   # two folds: one at a time
     cands = [(collect(s), o) for s in Iterators.product(opts...) for o in orders]
     bad(p) = sum(overlaps(design, t, p) for t in 0:0.05:0.95)
@@ -195,7 +196,7 @@ end
 # ── centring: while it unfolds, the folded piece stays centred in the tile. It is translated along
 # one axis only (the one it drifts along most: the A vertically, the J horizontally), and gradually:
 # the bounding-box offset smoothed over t (Gaussian, σ = 0.08), easing to 0 at t = 1.
-const CENTRING = Dict{String,Any}()
+const CENTRING = Dict{Any,Any}()
 function centring(key, facesat; n = 201, σ = 0.08)
     get!(CENTRING, key) do
         ts = range(0, 1, length = n)
@@ -208,7 +209,7 @@ function centring(key, facesat; n = 201, σ = 0.08)
 end
 shift(F, ax, δ) = [[(w = copy(v); w[ax] += δ; w) for v in f] for f in F]
 centred(key, facesat, t) = ((ax, off) = centring(key, facesat); shift(facesat(t), ax, off(t)))
-cfaces(d, t) = centred(d.name, t -> faces(d, t), t)        # what every view and render uses
+cfaces(d, t) = centred(d, t -> faces(d, t), t)        # what every view and render uses
 
 # ── flat-shaded orthographic SVG, painter's algorithm ──
 const LIGHT = normalize([-0.55, 0.72, 0.40])          # low raking light from top-left
@@ -266,9 +267,10 @@ function preview(out = joinpath(OUT, "preview.html"))
         print(io, "<tr><th>$(d.name)</th>", join("<td>" .* row(d, r) .* "</td>"), "</tr>")
     end
     print(io, "</table></body></html>")
-    write(out, String(take!(io))); println("wrote ", out)
+    mkpath(dirname(out)); write(out, String(take!(io))); println("wrote ", out)
 end
 
 if abspath(PROGRAM_FILE) == @__FILE__
     preview()
+end
 end

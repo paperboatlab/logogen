@@ -2,17 +2,22 @@
 
 ## Installation
 
-The program needs [Julia](https://julialang.org/downloads/) 1.11 and ImageMagick 7, whose command is `magick`. There are no packages to install. All commands run from the repository's root.
+The program needs [Julia](https://julialang.org/downloads/) 1.11 and ImageMagick 7, whose command is `magick`. There are no packages to install. All commands run in a terminal, from the repository's root.
+
+## First run
+
+Start with [main.jl](main.jl): open this folder in Julix, open the file and press **Run**. It makes one icon, a V, from its creases to the PNG files, and shows every stage. It needs no ImageMagick, and neither do the cells in these notes: Julix and Malachite run them in their own Julia. [New icon](new-icon.md) explains the settings.
 
 ## Commands
 
 | Command | Result | Time |
 | --- | --- | --- |
+| `julia --project=. -t auto main.jl` | the V, in `out/main/v/` | under 1 min |
 | `julia src/fold.jl` | `out/preview.html`: every design flat-shaded at five moments, from the side, and at 64 and 32 px | 1 min |
 | `julia -t auto src/render.jl Julix 768 96 9` | one app: its icon, its frames, `out/julix.html` | 1 min |
 | `julia -t auto src/render.jl all 768 96 9` | all apps and `out/review.html` | 4 min |
 | `julia -t auto scripts/figures.jl` | the pictures of these notes, in `images/` | 3 min |
-| `julia --project=. -e 'using Pkg; Pkg.test()'` | the tests | 2 min |
+| `julia --project=. -e 'using Pkg; Pkg.test()'` | the tests | 3 min |
 
 The times are from a computer with 20 threads. A large part of each is the plan search, which every command repeats.
 
@@ -48,4 +53,4 @@ The settings are constants at the top of [src/fold.jl](src/fold.jl) and [src/ren
 - the centring ends at zero and has no jumps,
 - a small render covers the tile and shows paper, the same seed gives the same picture, and the parcel looks different from the icon.
 
-It also checks that the A is centred vertically and the J horizontally, and that the code shown in these notes is the code in the source files. GitHub runs the tests for every pull request and on `main` (`.github/workflows/ci.yml`).
+It also checks that the A is centred vertically and the J horizontally, that the pictures under the cells are valid PNG files, that `main.jl` runs from start to end, and that the cells of these notes work: for each note it starts a new Julia and runs the cells from top to bottom. GitHub runs the tests for every pull request and on `main` (`.github/workflows/ci.yml`).

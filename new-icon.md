@@ -1,67 +1,62 @@
 # New icon
 
-A new icon is one new design; the rest of the program loops over the list. The example is a V, which is not an icon of any app.
+[main.jl](main.jl) makes one icon from start to end. All its settings are at the top, so a new icon is a change to those few lines. The example is a V, which is not an icon of any app.
 
-## Design
+## Run
 
-The V needs two creases that meet at the bottom edge. Both lift their far side by 34°:
+Open the repository's folder in [Julix](https://github.com/paperboatlab/julix), open `main.jl` and press **Run**. Or run it in a terminal, from the repository's root:
 
-```.jl
-(name = "V", bg = ("#e9c46a", "#b5832a"), creases = [
-    ((0.12, 1.0), (0.5, 0.0), 34),
-    ((0.5, 0.0), (0.88, 1.0), 34)])
+```sh
+julia --project=. -t auto main.jl
 ```
 
-These are its creases, its three facets with the tree, and the icon as the preview draws it:
+It goes through the stages of these notes in order: creases, facets, fold, plan, unfolding, icon, files. Each is a section, which Julix can also run on its own, and shows its result as a figure. The whole script takes under a minute. The files go to `out/main/v/`, which Git ignores: the icon, the frames, and a page that plays them.
 
-![The V: creases, facets and tree, flat-shaded icon](images/v.svg)
+![The V unfolding in nine frames](images/v-unfolding.png)
 
-Rules for the creases:
+## Settings
+
+The first three settings make the letter:
+
+```julia
+using PaperboatAppLogo
+name    = "V"
+colours = ("#e9c46a", "#b5832a")    # the tile: top left, bottom right
+creases = [                         # from a point, to a point, angle in degrees
+    ((0.12, 1.0), (0.5, 0.0), 34),
+    ((0.5, 0.0), (0.88, 1.0), 34)]
+V = (; name, bg = colours, creases)
+[sheet(V; facets = true) draw(V, 1.0)]
+```
+
+The V has two creases that meet at the bottom edge, and both lift their far side. For another letter, change the creases and run the cell again until the letter is right. Then write them into `main.jl`.
 
 - A crease runs from edge to edge, or ends on another crease.
 - The sheet's centre lies inside a facet and not on a crease. That facet stays still.
 - The angles are large enough to separate the facets. The four icons use 26° to 34° for the strokes of the letter and 13° for the A's bar.
 - Few creases. The search for a plan grows fast with their number.
 
-The first colour is the tile's top left and the lighter one, the second its bottom right. No other app has the same colour.
+The other settings can stay as they are. `folded`, `front` and `steps` guide the [unfolding](unfolding.md), `light` to `roll` the [light](ray-tracing/light.md), `shadow` and `blur` the [shadow on the tile](ray-tracing/tile.md#shadow), and `grain` the [grain](output.md#grain). For the final quality, set `px` to 768 and `spp` to 96.
 
-Four more keys are optional. They go between `bg` and `creases`:
+## Check
 
-| Key | Value | Used by |
-| --- | --- | --- |
-| `light` | the light's place, such as `(-0.15, 1.05, 0.55)` | the A, so that its legs are lit alike |
-| `folded` | the parcel's fold angle in degrees, instead of 150 | the A, with 178 |
-| `front` | the creases that must fold to the front, such as `[1]` | the J |
-| `steps` | the stages, such as `[[1], [2]]` | the J |
+The sheet must unfold without passing through itself. `main.jl` prints the number of overlaps, which has to be 0:
 
-## Preview
-
-Add the design at the end of `DESIGNS` in `src/fold.jl`, then run
-
-```sh
-julia src/fold.jl
+```julia
+(plan = plan(V), overlaps = sum(overlaps(V, t, plan(V)) for t in 0:0.05:0.95))
 ```
 
-The V is the last row of `out/preview.html`. Its paper should stay joined at all five moments, and the letter should be readable at 32 px. If not, change the creases and run it again.
+If it is not 0, a shorter crease, a smaller `folded` or a different place can help.
 
-## Tests
+## App icon
+
+An icon that belongs to an app goes into the list: add it at the end of `DESIGNS` in [src/fold.jl](src/fold.jl), as the others are written there. Then these commands check it and write it to `out/png/`:
 
 ```sh
 julia --project=. -e 'using Pkg; Pkg.test()'
-```
-
-The tests now include the V. For it, the search finds a plan without overlap: crease 2 opens first, from the front, then crease 1 from behind. If the first test fails for a design, no clean plan was found. A shorter crease, a smaller `folded` or a different place can help.
-
-## Render
-
-```sh
 julia -t auto src/render.jl V 768 96 9
 ```
 
-This writes `out/png/v.png`, the nine frames `v-01.png` to `v-09.png`, and the page `out/v.html`.
-
-![The V unfolding in nine frames](images/v-unfolding.png)
+Every app has its own colour. Commit the new pictures with the changed `src/fold.jl`, and add the icon to the table in the [Introduction](index.md).
 
 ![The finished V at 512 px](images/v.png)
-
-The last step is to add the V to `out/png/` in Git together with the changed `src/fold.jl`, and to the table in the [Introduction](index.md).

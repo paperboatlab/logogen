@@ -1,42 +1,46 @@
 # Scene
 
-`paper` takes the centred corners of the facets and builds what the rays can meet.
+`paper` takes the corners of the facets and builds what the rays can meet.
 
 ## Space
 
-The picture spans −0.5 to 0.5 in x and y. The tile lies in the plane z = 0: a square of half width `TILE_HALF` = 0.46 with corners of radius `TILE_R` = 0.22. A corner $v$ of the sheet goes to
+The picture goes from −0.5 to 0.5 in x and y. The tile lies at z = 0: a square of half width `TILE_HALF` = 0.46 with corners of radius `TILE_R` = 0.22. The sheet's side is `SCALE` = 0.62 of the picture. Its lowest corner is always `LIFT` = 0.018 above the tile, so the paper never touches it.
 
-$$X = k (v_x - \tfrac12), \qquad Y = k (v_y - \tfrac12), \qquad Z = k (v_z - z_{\min}) + h$$
+Each facet is cut into triangles that share its first corner. It also gets a normal, the direction at right angles to its surface, which the light needs.
 
-with $k$ = `SCALE` = 0.62 and $h$ = `LIFT` = 0.018. The sheet's side is 62 % of the picture and 67 % of the tile. $z_{\min}$ is the lowest corner of this moment, so the paper always hovers just above the tile and never touches it.
+```julia
+using PaperboatAppLogo
+J = appnamed("Julix")
+scene = paper(J, 1.0)
+length(scene.tris)
+```
 
-Each facet is cut into triangles that share its first corner. The J has 45 triangles, most of them along its rounded corners. Each facet also gets one normal, computed from all its corners and turned toward the camera.
+Most of these triangles lie along the rounded corners. And these are the normals of the three facets; the centre facet looks straight up:
+
+```julia
+scene.normals
+```
 
 ## Camera
 
-The camera looks straight down and has no perspective: all rays are parallel. For pixel $(i, j)$ of a picture of $W$ pixels, the ray starts at
-
-$$x = \frac{i - 1 + \xi_1}{W} - \frac12, \qquad y = \frac12 - \frac{j - 1 + \xi_2}{W}, \qquad z = 5$$
-
-and goes in the direction (0, 0, −1). $\xi_1$ and $\xi_2$ are random numbers between 0 and 1, so the samples of a pixel are spread over its area.
+The camera looks straight down, and all its rays are parallel. A ray starts at a random point of its pixel, at height 5, and goes in the direction (0, 0, −1). The random point spreads the samples over the pixel, which makes edges smooth.
 
 ## Intersection
 
-A point of a triangle with corner $a$ and edges $e_1$, $e_2$ is $a + u e_1 + v e_2$ with $u, v \ge 0$ and $u + v \le 1$. The ray $o + \tau d$ meets it where
+`trace` finds the first thing a ray meets. It returns the distance, what it met (0 nothing, 1 paper, 2 tile), the triangle's number, and the place $u, v$ on that triangle. This ray goes down through the middle of the picture:
+
+```julia
+trace(scene, Vec(0, 0, 5), Vec(0, 0, -1))
+```
+
+And these are eleven rays from the left edge to the right one, with what each one met:
+
+```julia
+[x => trace(scene, Vec(x, 0, 5), Vec(0, 0, -1))[2] for x in -0.5:0.1:0.5]
+```
+
+A ray starts at $o$ and goes in the direction $d$. It meets a triangle with the corner $a$ and the edges $e_1$ and $e_2$ where
 
 $$o + \tau d = a + u e_1 + v e_2$$
 
-This is three equations for $\tau$, $u$ and $v$. `hit_tri` solves them with the method of Möller and Trumbore, which uses two cross products and leaves as soon as $u$ or $v$ is out of range:
-
-```.jl
-p = cross(d, T.e2); det = dot(T.e1, p)
-abs(det) < 1e-12 && return (Inf, 0.0, 0.0)
-inv = 1 / det; s = o - T.a
-u = dot(s, p) * inv; (u < 0 || u > 1) && return (Inf, 0.0, 0.0)
-q = cross(s, T.e1); v = dot(d, q) * inv; (v < 0 || u + v > 1) && return (Inf, 0.0, 0.0)
-t = dot(T.e2, q) * inv; t > 1e-7 ? (t, u, v) : (Inf, 0.0, 0.0)
-```
-
-`trace` does this for every triangle and keeps the nearest hit. With about fifty triangles no search structure is needed. Only if no triangle is hit does it test the tile, which is one division and a check of the rounded square.
-
-A hit returns the distance, the triangle, and $u$ and $v$. The last two also give the place on the unfolded sheet, because each triangle keeps its three corners from there. The [rolled creases](light.md#rolled-creases) need that place.
+$\tau$ is the distance. The point lies inside the triangle if $u$ and $v$ are not negative and $u + v$ is at most 1. `hit_tri` solves this with the method of Möller and Trumbore. `trace` does it for every triangle and keeps the nearest one. Only if no triangle is hit does it look at the tile.

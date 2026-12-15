@@ -1,27 +1,26 @@
 # Tile
 
-This step takes a point on the tile and returns its colour. The tile is flat: it has a gradient and the paper's shadow, and the light does not fall on it. It stays one calm surface in the app's colour, and only the paper is shaded.
+This step takes a point on the tile and returns its colour. The tile is a calm surface in the app's colour, with a gradient and the paper's shadow. The light of the [last chapter](light.md) does not fall on it.
 
 ## Gradient
 
-The gradient runs from the top left corner to the bottom right one. A point $(x, y)$ has the position
+The gradient goes from the first colour of the design, at the top left, to the second, at the bottom right. `tile_color` mixes the two. It returns linear light, where twice the number is twice the light, because sums of light are only right in those units. `lin2srgb` turns it back into the values a screen uses:
 
-$$w = \mathrm{clamp}\left(\frac{x - y}{4 \cdot 0.46} + \frac12,\ 0,\ 1\right)$$
-
-between the design's two colours. They are mixed as they are written, in sRGB, and the mix is then converted to linear light, where all the sums of the ray tracer are made:
-
-```.jl
-function tile_color(bg, x, y)                               # diagonal gradient, linear light
-    w = clamp((x - y) / (4TILE_HALF) + 0.5, 0, 1)            # top-left → bottom-right
-    a, b = hexrgb(bg[1]) ./ 255, hexrgb(bg[2]) ./ 255
-    srgb2lin.(a .+ (b .- a) .* w)
-end
+```julia
+using PaperboatAppLogo
+J = appnamed("Julix")
+[p => round.(Int, 255 * lin2srgb.(tile_color(J.bg, p...))) for p in ((-0.46, 0.46), (0.0, 0.0), (0.46, -0.46))]
 ```
+
+The first and the last are the J's two colours, `#c2a8ea` and `#7a5db4`, as red, green and blue from 0 to 255.
 
 ## Shadow
 
-The paper's shadow on the tile is not traced. `drop_shadow` computes it from the distance $d$ to the paper's outline as seen from above:
+The paper's shadow on the tile is not traced. `drop_shadow` takes the distance to the paper's outline, seen from above. It is 1 under the paper and fades to 0 at the distance `BLUR` = 0.04. Here it is along a line to the right, across the paper's edge:
 
-$$h = \Bigl(1 - \sigma\bigl(\min(d / 0.04,\ 1)\bigr)\Bigr)^{1.5}, \qquad C = C_{\text{gradient}} (1 - 0.22 h)$$
+```julia
+scene = paper(J, 1.0)
+[x => round(drop_shadow(scene, x, 0.0); digits = 2) for x in 0.28:0.01:0.34]
+```
 
-At the paper's edge the tile loses 22 % of its light (`DARK`), and at a distance of 0.04 (`BLUR`), which is 31 px in a 768 px icon, nothing. The shadow has the same width on all sides, because `DROP`, the offset downward, is 0. It makes the paper stand off the tile without pointing to a light.
+The tile loses at most `DARK` = 22 % of its light to it. The shadow has the same width on all sides, so the paper stands off the tile without pointing to a light.

@@ -7,8 +7,10 @@
 #                     julia -t auto src/render.jl all [px] [spp] [frames]      every app → out/review.html
 # PNGs (final icon + unfolding frames) go to out/png/.
 #   → <name>.png (final), <name>-NN.png (unfolding frames at px/2), <name>.html   (needs `magick`)
+module Render
 include("fold.jl")                   # the letters: designs, folding, centring
-using Random, Base64
+using .Fold: DESIGNS, OUT, PNG, cells, cfaces, cr, hexrgb, inside, smooth
+using LinearAlgebra, Random, Base64
 
 struct Vec; x::Float64; y::Float64; z::Float64; end
 Base.:+(a::Vec, b::Vec) = Vec(a.x + b.x, a.y + b.y, a.z + b.z)
@@ -18,6 +20,7 @@ Base.:*(s::Real, a::Vec) = a * s
 LinearAlgebra.dot(a::Vec, b::Vec) = a.x * b.x + a.y * b.y + a.z * b.z
 LinearAlgebra.cross(a::Vec, b::Vec) = Vec(a.y * b.z - a.z * b.y, a.z * b.x - a.x * b.z, a.x * b.y - a.y * b.x)
 LinearAlgebra.normalize(a::Vec) = a * (1 / sqrt(dot(a, a)))
+Base.show(io::IO, a::Vec) = print(io, "Vec(", join(round.((a.x, a.y, a.z); digits = 3), ", "), ")")
 
 # ── scene (world: image spans [-0.5, 0.5]², tile on z = 0, camera looks down -z) ──
 const SCALE = 0.62                    # paper size relative to the image
@@ -87,9 +90,9 @@ function trace(S::Paper, o::Vec, d::Vec)
 end
 occluded(S, o, d, tmax) = (h = trace(S, o, d); h[2] != 0 && h[1] < tmax)
 
-# soft drop shadow: 1 under the paper's outline, fading over BLUR outside it, shifted down by DROP
-function drop_shadow(S::Paper, x, y)
-    q = (x, y + DROP)
+# soft drop shadow: 1 under the paper's outline, fading over `blur` outside it, shifted down by `drop`
+function drop_shadow(S::Paper, x, y; blur = BLUR, drop = DROP)
+    q = (x, y + drop)
     inpoly(P) = isodd(count(i -> ((a, b) = (P[i], P[mod1(i + 1, end)]);
         (a[2] > q[2]) != (b[2] > q[2]) && q[1] < a[1] + (q[2] - a[2]) * (b[1] - a[1]) / (b[2] - a[2])), eachindex(P)))
     any(inpoly, S.outline) && return 1.0
@@ -100,7 +103,7 @@ function drop_shadow(S::Paper, x, y)
             hypot((q .- a .- h .* e)...)
         end
     end
-    (1 - smooth(min(d / BLUR, 1)))^1.5
+    (1 - smooth(min(d / blur, 1)))^1.5
 end
 
 # rolled crease: near a crease, blend toward the neighbouring facet's normal (50/50 on the line)
@@ -140,8 +143,9 @@ function tile_color(bg, x, y)                               # diagonal gradient,
     srgb2lin.(a .+ (b .- a) .* w)
 end
 
-# the light's settings are arguments so that scripts/figures.jl can draw the picture with each of them off
-function render(design, t; px = 512, spp = 96, seed = 7, amb = AMB, reach = REACH, roll = ROLL, lrad = LRAD, shadows = true)
+# the light's settings are arguments: main.jl sets them, and scripts/figures.jl draws the picture with each of them off
+function render(design, t; px = 512, spp = 96, seed = 7, amb = AMB, reach = REACH, roll = ROLL, lrad = LRAD, shadows = true,
+                dark = DARK, blur = BLUR, drop = DROP)
     S = paper(design, t)
     lpos = hasproperty(design, :light) ? Vec(design.light...) : LPOS   # per-icon light, if set
     img = zeros(Float64, 5, px, px)          # rgb, alpha, paper coverage (grain goes on paper only)
@@ -157,7 +161,7 @@ function render(design, t; px = 512, spp = 96, seed = 7, amb = AMB, reach = REAC
                 hits += 1; onpaper += kind == 1
                 p = o + d * th
                 if kind == 2      # tile: its gradient + a soft drop shadow all around the paper
-                    c = tile_color(design.bg, p.x, p.y) .* (1 - DARK * drop_shadow(S, p.x, p.y))
+                    c = tile_color(design.bg, p.x, p.y) .* (1 - dark * drop_shadow(S, p.x, p.y; blur, drop))
                 else              # paper: neutral, light falloff + AO, rolled creases
                     T = S.tris[ti]
                     g = dot(T.n, d) > 0 ? T.n * -1 : T.n
@@ -180,8 +184,8 @@ function render(design, t; px = 512, spp = 96, seed = 7, amb = AMB, reach = REAC
     img
 end
 
-# tone + grain → 8-bit RGBA PAM → PNG via magick
-function save(img, path; seed = 11, grain = GRAIN)
+# tone + grain → 8-bit RGBA
+function pixels(img; seed = 11, grain = GRAIN)
     _, w, h = size(img); rng = Xoshiro(seed)
     buf = Vector{UInt8}(undef, 4w * h); k = 1
     for j in 1:h, i in 1:w
@@ -191,7 +195,13 @@ function save(img, path; seed = 11, grain = GRAIN)
         end
         buf[k] = round(UInt8, 255clamp(img[4, i, j], 0, 1)); k += 1
     end
-    pam = path * ".pam"
+    buf
+end
+
+# 8-bit RGBA → PAM → PNG via magick
+function save(img, path; o...)
+    _, w, h = size(img); buf = pixels(img; o...)
+    mkpath(dirname(path)); pam = path * ".pam"
     open(pam, "w") do io
         write(io, "P7\nWIDTH $w\nHEIGHT $h\nDEPTH 4\nMAXVAL 255\nTUPLTYPE RGB_ALPHA\nENDHDR\n", buf)
     end
@@ -199,15 +209,15 @@ function save(img, path; seed = 11, grain = GRAIN)
 end
 
 # self-contained page: each image embedded once, so it opens anywhere (synced folders, previews)
-function page(name, frames)
-    file = lowercase(name); dir = PNG
+function page(name, frames; dir = PNG, out = OUT)        # dir: where the PNGs are, out: where the page goes
+    file = lowercase(name)
     uri(f) = "data:image/png;base64," * base64encode(read(joinpath(dir, f)))
     F = [uri("$file-$(lpad(k, 2, '0')).png") for k in 1:frames]
     final = uri("$file.png")
     ts = range(0, 1, length = frames)
     figs = join(["<figure><img data-k='$k'><figcaption>t = $(round(t, digits=3))</figcaption></figure>" for (k, t) in enumerate(ts)])
     sizes = join(["<img data-k='0' width='$s' height='$s'>" for s in (256, 128, 64, 32)])
-    write(joinpath(OUT, "$file.html"), """<!DOCTYPE html><html><head><meta charset="utf-8"><title>$name · paperboat-app-logo</title>
+    write(joinpath(out, "$file.html"), """<!DOCTYPE html><html><head><meta charset="utf-8"><title>$name · paperboat-app-logo</title>
     <style>body{margin:0;font:13px ui-monospace,monospace;background:#f1f0ed;color:#555}
     section{display:flex;gap:24px;align-items:end;flex-wrap:wrap;padding:32px}.d{background:#1c1c1e;color:#999}
     figure{margin:0;text-align:center}figure img{width:180px}#play img{width:360px}
@@ -287,4 +297,5 @@ if abspath(PROGRAM_FILE) == @__FILE__
         main(length(a) >= 1 ? a[1] : "Articula", length(a) >= 2 ? parse(Int, a[2]) : 512,
              length(a) >= 3 ? parse(Int, a[3]) : 96, length(a) >= 4 ? parse(Int, a[4]) : 9)
     end
+end
 end

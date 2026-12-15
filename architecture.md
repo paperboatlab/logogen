@@ -1,10 +1,12 @@
 # Architecture
 
-The program is two files. [src/fold.jl](src/fold.jl) computes where every piece of paper is at a moment `t`, from 0 (the parcel) to 1 (the icon). [src/render.jl](src/render.jl) includes it and turns one such moment into a picture. The first file knows nothing about light or pixels, and the second nothing about creases except where they lie.
+The work is done by two files. [src/fold.jl](src/fold.jl) computes where every piece of paper is at a moment `t`, from 0 (the folded parcel) to 1 (the icon). [src/render.jl](src/render.jl) turns one such moment into a picture.
+
+Two small files make them easy to use. [src/picture.jl](src/picture.jl) shows drawings and pictures in these notes and in Julix, and [src/PaperboatAppLogo.jl](src/PaperboatAppLogo.jl) loads everything with one line, `using PaperboatAppLogo`. [main.jl](main.jl) is a script that goes through all the stages for one icon.
 
 ## Stages
 
-Each box is a function and what it returns, except the first, which is the input.
+Each box is a function and what it returns, except the first, which is the input. The left column is `fold.jl`, the right one `render.jl`.
 
 ![The stages from a design to the PNG files](diagrams/architecture.diagram.svg)
 
@@ -20,35 +22,38 @@ Each box is a function and what it returns, except the first, which is the input
 | `save` | that array, a path | a PNG file | [Output](output.md) |
 | `page`, `review` | the PNG files | an HTML page | [Output](output.md) |
 
+These are the sizes of the data on the way, for the J at rest:
+
+```julia
+using PaperboatAppLogo
+J = appnamed("Julix")
+img = render(J, 1.0; px = 96, spp = 8)
+(facets = length(cells(J)), triangles = length(paper(J, 1.0).tris), picture = size(img))
+```
+
 `main` runs the chain for one app and `render_all` for every app: once at `t = 1` for the icon, then once per frame.
 
 ## Cache
 
-Two results are computed once per design and kept for the rest of the run, both under the design's name:
-
-- `PLANS` keeps the plan. Its search is the slowest part of the folding.
-- `CENTRING` keeps the centring offset as a function of `t`.
-
-Everything else is computed again for each picture. Because the key is the name, a design changed inside a running Julia session keeps its old plan; start Julia again, as the commands in [Usage](usage.md) do.
+Two results are computed once per design and kept until Julia stops: the plan, whose search is the slowest part of the folding, and the centring. A changed design counts as a new one and gets its own. Everything else is computed again for each picture.
 
 ## Parallelism
 
-`render` splits the picture by rows over Julia's threads. The rows share the `Paper`, which no row changes, and each row writes only its own part of the array. The folding, the plan search and the PNG writing run on one thread.
+`render` shares the rows of the picture between Julia's threads, which work at the same time. Each row writes only its own part of the array. Everything else runs on one thread.
 
 ## Repeatability
 
-The same command gives the same pixels, whatever the number of threads. Randomness is used in two places, and both have a fixed seed:
+The same command gives the same pixels, whatever the number of threads. Each row draws its random numbers from its own generator with a fixed start, 7 plus the row's number, so it does not matter which thread takes it. The grain has one generator, which starts at 11.
 
-```.jl
-Threads.@threads for j in 1:px
-    rng = Xoshiro(seed + j)
+```julia
+img == render(J, 1.0; px = 96, spp = 8)
 ```
 
-Row `j` draws from its own generator, seeded with 7 + `j`, so it does not matter which thread takes it or when. `save` uses one generator with seed 11 for the grain. Julia does not promise the same random numbers in another version, so the pixels may change with Julia. The bytes of a PNG also change between runs, because ImageMagick writes the time into it.
+Another version of Julia may give other random numbers, and so slightly different pixels. The bytes of a PNG file also change between runs, because ImageMagick writes the time into it.
 
 ## Source
 
-Both files whole. Malachite shows them as run cards; a run there only loads the functions and draws nothing.
+Both files whole. **Run** on one of these cards only loads the file: it draws nothing, and the cells do not need it. A second run warns that it replaces the first, which is harmless.
 
 ![[src/fold.jl]]
 

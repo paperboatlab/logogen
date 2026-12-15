@@ -8,7 +8,13 @@ The finished pictures are in [`out/png/`](out/png).
 
 ## Run
 
-You need Julia 1.11 and ImageMagick 7.
+Start with [`main.jl`](main.jl): it makes one icon, a V, from its creases to the finished pictures. All its settings are at the top. Open this folder in [Julix](https://github.com/paperboatlab/julix), open `main.jl` and press **Run**, or use a terminal with Julia 1.11:
+
+```sh
+julia --project=. -t auto main.jl                     # the V, into out/main/v/
+```
+
+The icons of the apps also need ImageMagick 7:
 
 ```sh
 julia -t auto src/render.jl all 768 96 9              # every icon and its frames, into out/png/
@@ -27,7 +33,7 @@ The whole repository is a [Malachite](https://github.com/paperboatlab/malachite)
 - [Ray tracing](ray-tracing/index.md): [Scene](ray-tracing/scene.md), [Light](ray-tracing/light.md), [Tile](ray-tracing/tile.md), [Samples](ray-tracing/samples.md)
 - [Output](output.md): tone, grain, PNG files, pages
 - [Usage](usage.md): commands, settings, tests
-- [New icon](new-icon.md): a V, from its creases to the finished PNG
+- [New icon](new-icon.md): `main.jl`, its settings, and another letter
 
 ## CI
 
