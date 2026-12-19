@@ -1,3 +1,6 @@
+> [!NOTE]
+> Versions before 1.0.0 are pre-release software and may change.
+
 # paperboat-app-logo
 
 The icons of the [Paperboat](https://github.com/paperboatlab/paperboat) apps, folded and ray-traced by a small Julia program. Each icon is one square sheet of paper on a coloured tile, creased so that the folds show the app's initial. The program computes the folds, draws the icon at any size, and draws the frames of the sheet unfolding from a parcel.
